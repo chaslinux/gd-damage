@@ -1,12 +1,32 @@
-/bin/
-/obj/
-/.vs/
-/build-number.txt
-/settings.json
-*.gdd
-*.gdc
-*.gst
-*.gsh
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
 *.user
 *.suo
-*.[mM][dD]
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+
+# Test results and coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
