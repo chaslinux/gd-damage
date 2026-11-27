@@ -30,3 +30,9 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
