@@ -1,0 +1,12 @@
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/bin/Debug/net10.0/GrimDamage.Core.deps.json
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/bin/Debug/net10.0/GrimDamage.Core.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/bin/Debug/net10.0/GrimDamage.Core.pdb
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.AssemblyInfoInputs.cache
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.AssemblyInfo.cs
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.csproj.CoreCompileInputs.cache
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.sourcelink.json
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/refint/GrimDamage.Core.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/GrimDamage.Core.pdb
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Core/obj/Debug/net10.0/ref/GrimDamage.Core.dll

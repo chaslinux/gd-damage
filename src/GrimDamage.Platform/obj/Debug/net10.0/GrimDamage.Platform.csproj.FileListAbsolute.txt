@@ -1,0 +1,16 @@
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/bin/Debug/net10.0/GrimDamage.Platform.deps.json
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/bin/Debug/net10.0/GrimDamage.Platform.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/bin/Debug/net10.0/GrimDamage.Platform.pdb
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/bin/Debug/net10.0/GrimDamage.Core.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/bin/Debug/net10.0/GrimDamage.Core.pdb
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.csproj.AssemblyReference.cache
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.GeneratedMSBuildEditorConfig.editorconfig
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.AssemblyInfoInputs.cache
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.AssemblyInfo.cs
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.csproj.CoreCompileInputs.cache
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.sourcelink.json
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDama.CCC248D5.Up2Date
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/refint/GrimDamage.Platform.dll
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/GrimDamage.Platform.pdb
+/home/chaslinux/Code/grim-damage/src/GrimDamage.Platform/obj/Debug/net10.0/ref/GrimDamage.Platform.dll

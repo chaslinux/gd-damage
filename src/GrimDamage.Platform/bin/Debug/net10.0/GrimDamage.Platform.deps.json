@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "GrimDamage.Platform/1.0.0": {
+        "dependencies": {
+          "GrimDamage.Core": "1.0.0"
+        },
+        "runtime": {
+          "GrimDamage.Platform.dll": {}
+        }
+      },
+      "GrimDamage.Core/1.0.0": {
+        "runtime": {
+          "GrimDamage.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GrimDamage.Platform/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GrimDamage.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

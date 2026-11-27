@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GrimDamage.Core/GrimDamage.Core.csproj" />
+    <Project Path="src/GrimDamage.Desktop/GrimDamage.Desktop.csproj" />
+    <Project Path="src/GrimDamage.Platform/GrimDamage.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GrimDamage.Tests/GrimDamage.Tests.csproj" />
+  </Folder>
+</Solution>
