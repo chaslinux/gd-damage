@@ -14,7 +14,27 @@ public sealed class LinuxGameLocator
 
     public GameInstallation? FindGame(string? hint = null)
     {
-        foreach (var candidate in GetCandidates(hint))
+        // If the user explicitly selected a directory,
+        // validate only that directory.
+        if (!string.IsNullOrWhiteSpace(hint))
+        {
+            var manualPath = Path.GetFullPath(hint);
+
+            var database = Path.Combine(
+                manualPath,
+                DatabaseRelativePath);
+
+            if (!File.Exists(database))
+                return null;
+
+            return new GameInstallation(
+                manualPath,
+                database,
+                "Manual selection");
+        }
+
+        // No manual path supplied: search automatically.
+        foreach (var candidate in GetCandidates(null))
         {
             var database = Path.Combine(
                 candidate.Path,
