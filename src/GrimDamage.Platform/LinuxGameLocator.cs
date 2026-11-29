@@ -1,71 +1,56 @@
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace GrimDamage.Platform;
 
 public sealed class LinuxGameLocator
 {
     private const string GameFolderName = "Grim Dawn";
+    private const string DatabaseRelativePath = "database/database.arz";
 
-    private const string DatabaseRelativePath =
-        "database/database.arz";
+    private static readonly StringComparer PathComparer =
+        OperatingSystem.IsWindows()
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
 
     public GameInstallation? FindGame(string? hint = null)
     {
-        // If the user explicitly selected a directory,
-        // validate only that directory.
         if (!string.IsNullOrWhiteSpace(hint))
         {
             var manualPath = Path.GetFullPath(hint);
-
-            var database = Path.Combine(
-                manualPath,
-                DatabaseRelativePath);
-
-            if (!File.Exists(database))
-                return null;
-
-            return new GameInstallation(
-                manualPath,
-                database,
-                "Manual selection");
+            return Validate(manualPath, "Manual selection");
         }
 
-        // No manual path supplied: search automatically.
-        foreach (var candidate in GetCandidates(null))
+        foreach (var candidate in GetCandidates())
         {
-            var database = Path.Combine(
-                candidate.Path,
-                DatabaseRelativePath);
+            var result = Validate(candidate.Path, candidate.Source);
 
-            if (File.Exists(database))
-            {
-                return new GameInstallation(
-                    candidate.Path,
-                    database,
-                    candidate.Source);
-            }
+            if (result is not null)
+                return result;
         }
 
         return null;
     }
 
-    private IEnumerable<(string Path, string Source)> GetCandidates(
-        string? hint)
+    private static GameInstallation? Validate(
+        string path,
+        string source)
     {
-        var seen = new HashSet<string>(
-            StringComparer.OrdinalIgnoreCase);
+        var database = Path.Combine(path, DatabaseRelativePath);
 
-        if (!string.IsNullOrWhiteSpace(hint))
-        {
-            foreach (var candidate in Add(
-                         hint,
-                         "Manual selection",
-                         seen))
-                yield return candidate;
-        }
+        if (!File.Exists(database))
+            return null;
+
+        return new GameInstallation(path, database, source);
+    }
+
+    private static IEnumerable<(string Path, string Source)> GetCandidates()
+    {
+        var seen = new HashSet<string>(PathComparer);
 
         var home = Environment.GetFolderPath(
             Environment.SpecialFolder.UserProfile);
@@ -74,7 +59,8 @@ public sealed class LinuxGameLocator
         {
             Path.Combine(home, ".local/share/Steam"),
             Path.Combine(home, ".steam/steam"),
-            Path.Combine(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam")
+            Path.Combine(home,
+                ".var/app/com.valvesoftware.Steam/.local/share/Steam")
         };
 
         foreach (var root in steamRoots)
@@ -83,12 +69,9 @@ public sealed class LinuxGameLocator
                 continue;
 
             foreach (var candidate in Add(
-                         Path.Combine(
-                             root,
-                             "steamapps/common",
-                             GameFolderName),
-                         "Steam",
-                         seen))
+                Path.Combine(root, "steamapps/common", GameFolderName),
+                "Steam",
+                seen))
                 yield return candidate;
 
             var libraryFile = Path.Combine(
@@ -101,12 +84,9 @@ public sealed class LinuxGameLocator
             foreach (var library in ReadLibraryFolders(libraryFile))
             {
                 foreach (var candidate in Add(
-                             Path.Combine(
-                                 library,
-                                 "steamapps/common",
-                                 GameFolderName),
-                             "Steam library",
-                             seen))
+                    Path.Combine(library, "steamapps/common", GameFolderName),
+                    "Steam library",
+                    seen))
                     yield return candidate;
             }
         }
@@ -122,9 +102,9 @@ public sealed class LinuxGameLocator
         foreach (var path in commonDirectories)
         {
             foreach (var candidate in Add(
-                         path,
-                         "Common installation",
-                         seen))
+                path,
+                "Common installation",
+                seen))
                 yield return candidate;
         }
     }
@@ -146,24 +126,61 @@ public sealed class LinuxGameLocator
     private static IEnumerable<string> ReadLibraryFolders(
         string filename)
     {
-        // Steam libraryfolders.vdf is Valve KeyValues text.
-        // This initial implementation extracts quoted path entries.
-        foreach (var line in File.ReadLines(filename))
+        var content = File.ReadAllText(filename);
+
+        // Extract quoted strings while respecting escaped characters.
+        var tokens = Regex.Matches(
+            content,
+            @"""((?:\\.|[^""\\])*)""|\{|\}");
+
+        var stack = new Stack<Dictionary<string, string>>();
+        Dictionary<string, string>? current = null;
+        string? pendingKey = null;
+
+        foreach (Match token in tokens)
         {
-            var trimmed = line.Trim();
+            var value = token.Value;
 
-            if (!trimmed.StartsWith("\"path\"", StringComparison.OrdinalIgnoreCase))
+            if (value == "{")
+            {
+                stack.Push(current ?? new Dictionary<string, string>());
+                current = new Dictionary<string, string>();
+                pendingKey = null;
                 continue;
+            }
 
-            var parts = trimmed.Split('"');
+            if (value == "}")
+            {
+                if (stack.Count > 0)
+                {
+                    var completed = current;
+                    current = stack.Pop();
 
-            if (parts.Length < 4)
+                    if (completed is not null &&
+                        completed.TryGetValue("path", out var path) &&
+                        Directory.Exists(path))
+                    {
+                        yield return path;
+                    }
+                }
+
+                pendingKey = null;
                 continue;
+            }
 
-            var path = parts[3].Replace("\\\\", "/");
+            var decoded = Regex.Unescape(
+                value.Substring(1, value.Length - 2));
 
-            if (Directory.Exists(path))
-                yield return path;
+            if (pendingKey is null)
+            {
+                pendingKey = decoded;
+            }
+            else
+            {
+                current ??= new Dictionary<string, string>();
+                current[pendingKey] = decoded;
+                pendingKey = null;
+            }
         }
     }
 }

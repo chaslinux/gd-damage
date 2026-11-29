@@ -365,7 +365,7 @@ namespace Gdc
     public class OpaqueBlock
     {
         public uint Id;
-        public byte[] Payload;
+        public byte[] Payload = Array.Empty<byte>();
     }
 
     // ---------------------------------------------------- block 14: ui settings
@@ -670,7 +670,7 @@ namespace Gdc
         public List<Faction> Factions = new List<Faction>();
 
         // blocks 5, 6, 7, 17 — UID lists (respawn points, riftgates, map markers, shrines)
-        public Dictionary<uint, List<byte[]>> UidLists = new Dictionary<uint, List<byte[]>>();
+        public Dictionary<uint, List<byte[]?>> UidLists = new Dictionary<uint, List<byte[]?>>();
         public Dictionary<uint, uint> UidListVersions = new Dictionary<uint, uint>();
         // block 5 also records the currently active respawn point per difficulty
         public List<byte[]> CurrentRespawn = new List<byte[]>();
@@ -715,7 +715,7 @@ namespace Gdc
         {
             public uint Id;
             public int Offset, PayloadLength, TotalLength;
-            public string Name;
+            public string Name = "";
         }
         public List<BlockInfo> BlockMap = new List<BlockInfo>();
 
@@ -766,7 +766,7 @@ namespace Gdc
             {
                 reset();
                 bool ok = false;
-                string note = null;
+                string? note = null;
                 try { parse(variants[i]); ok = r.Pos == payloadEnd; }
                 catch (GdcException e) { note = e.Message; }
                 catch (IndexOutOfRangeException) { note = "read past the end of the block"; }
@@ -1335,7 +1335,7 @@ namespace Gdc
         void ReadUidLists(Reader r, uint id, int lists, bool hasCurrent)
         {
             UidListVersions[id] = r.U32();
-            List<byte[]> all = new List<byte[]>();
+            List<byte[]?> all = new List<byte[]?>();
             for (int l = 0; l < lists; l++)
             {
                 int n = r.I32();
@@ -1350,14 +1350,19 @@ namespace Gdc
         void WriteUidLists(Writer w, uint id)
         {
             w.U32(UidListVersions[id]);
-            List<byte[]> all = UidLists[id];
+            List<byte[]?> all = UidLists[id];
             int i = 0;
             while (i < all.Count)
             {
                 int n = 0;
                 while (i + n < all.Count && all[i + n] != null) n++;
                 w.I32(n);
-                for (int k = 0; k < n; k++) w.Bytes(all[i + k]);
+                for (int k = 0; k < n; k++)
+                {
+                    byte[] uid = all[i + k]
+                        ?? throw new GdcException("Unexpected null UID inside list.");
+                    w.Bytes(uid);
+                }
                 i += n + 1;
             }
             if (id == 5 && RespawnHasCurrent)
@@ -1403,7 +1408,7 @@ namespace Gdc
                     case 16: if (UnparsedBlocks.Contains(16)) goto default; Stats.Write(w); break;
                     default:
                         {
-                            OpaqueBlock ob = null;
+                            OpaqueBlock? ob = null;
                             for (int k = 0; k < Opaque.Count; k++) if (Opaque[k].Id == id) { ob = Opaque[k]; break; }
                             if (ob == null) throw new GdcException("no data for block " + id);
                             w.Bytes(ob.Payload);

@@ -42,10 +42,9 @@ namespace Gdc
         public string Class = "";
         public Dictionary<string, string> Fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        public string Get(string name)
+        public string? Get(string name)
         {
-            string v;
-            return Fields.TryGetValue(name, out v) ? v : null;
+            return Fields.TryGetValue(name, out var value) ? value : null;
         }
 
         public int GetInt(string name)

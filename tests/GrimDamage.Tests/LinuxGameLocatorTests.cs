@@ -1,3 +1,4 @@
+
 using System;
 using System.IO;
 using GrimDamage.Platform;
@@ -15,14 +16,10 @@ public class LinuxGameLocatorTests
         try
         {
             var locator = new LinuxGameLocator();
-
             var result = locator.FindGame(root);
 
             Assert.NotNull(result);
-            Assert.Equal(
-                Path.GetFullPath(root),
-                result.InstallPath);
-
+            Assert.Equal(Path.GetFullPath(root), result.InstallPath);
             Assert.True(File.Exists(result.DatabasePath));
             Assert.Equal("Manual selection", result.Source);
         }
@@ -35,16 +32,11 @@ public class LinuxGameLocatorTests
     [Fact]
     public void FindGame_RejectsDirectoryWithoutDatabase()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            "grim-damage-test-" + Guid.NewGuid());
-
-        Directory.CreateDirectory(root);
+        var root = CreateTemporaryDirectory();
 
         try
         {
             var locator = new LinuxGameLocator();
-
             var result = locator.FindGame(root);
 
             Assert.Null(result);
@@ -69,15 +61,50 @@ public class LinuxGameLocatorTests
         Assert.Null(result);
     }
 
+    [Fact]
+    public void FindGame_ManualSelectionTakesPriority()
+    {
+        var invalid = CreateTemporaryDirectory();
+
+        try
+        {
+            var locator = new LinuxGameLocator();
+            var result = locator.FindGame(invalid);
+
+            Assert.Null(result);
+        }
+        finally
+        {
+            Directory.Delete(invalid, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void FindGame_RejectsInstallationWithWrongDatabaseLocation()
+    {
+        var root = CreateTemporaryDirectory();
+
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(root, "database.arz"),
+                "test");
+
+            var locator = new LinuxGameLocator();
+
+            Assert.Null(locator.FindGame(root));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string CreateFakeGameInstallation()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            "grim-damage-test-" + Guid.NewGuid());
+        var root = CreateTemporaryDirectory();
 
-        var database = Path.Combine(
-            root,
-            "database");
+        var database = Path.Combine(root, "database");
 
         Directory.CreateDirectory(database);
 
@@ -87,4 +114,16 @@ public class LinuxGameLocatorTests
 
         return root;
     }
+
+    private static string CreateTemporaryDirectory()
+    {
+        var root = Path.Combine(
+            Path.GetTempPath(),
+            "grim-damage-test-" + Guid.NewGuid());
+
+        Directory.CreateDirectory(root);
+
+        return root;
+    }
 }
+
